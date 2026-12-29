@@ -9,6 +9,7 @@ using LibVLCSharp.Shared;
 using Spectrum.Models;
 using Spectrum.Services;
 using TagLib.Riff;
+using Avalonia.Media.Imaging;
 
 namespace Spectrum.ViewModels;
 
@@ -21,7 +22,61 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private System.Collections.Generic.List<MediaItem> _allLibraryItems = [];
 
+    private readonly LyricsService _lyricsService = new();
+
+    private readonly SettingsService _settingsService = new();
+
+    public ObservableCollection<LyricLine> Lyrics { get; } = [];
+
     public ObservableCollection<Playlist> Playlists { get; } = [];
+
+    public ObservableCollection<TrackOption> AudioTracks { get; } = [];
+    public ObservableCollection<TrackOption> SubtitleTracks { get; } = [];
+
+    [ObservableProperty]
+    private Bitmap? _currentArtwork;
+
+    private void UpdateArtwork(string filePath)
+    {
+        CurrentArtwork?.Dispose();
+        CurrentArtwork = null;
+
+        var bytes = LibraryScannerService.LoadArtworkBytes(filePath);
+        if (bytes is { Length: > 0 })
+        {
+            using var ms = new MemoryStream(bytes);
+            CurrentArtwork = new Avalonia.Media.Imaging.Bitmap(ms);
+        }
+    }
+
+    public string[] EqualizerPresets { get; }
+
+    [ObservableProperty]
+    private int _selectedEqualizerPresetIndex = -1; //because -1 = off...
+
+    [ObservableProperty]
+    private float _playbackRate = 1.0f;
+    public float[] AvailablePlaybackRates { get; } = [0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f];
+
+    partial void OnPlaybackRateChanged(float value)
+    {
+        _playback.PlaybackRate = value;
+    }
+
+    [ObservableProperty]
+    private TrackOption? _selectedAudioTrack;
+
+    [ObservableProperty]
+    private TrackOption? _selectedSubtitleTrack;
+
+    [ObservableProperty]
+    private int _activeLyricIndex = -1;
+
+    [ObservableProperty]
+    private string _currentLyricLine = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasLyrics;
 
     [ObservableProperty]
     private Playlist? _selectedPlaylist;
@@ -40,7 +95,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private MediaItem? _selectedItem;
 
     [ObservableProperty]
-    private string _currentFileName = "No media loaded";
+    [NotifyPropertyChangedFor(nameof(WindowTitle))]
+    private string _currentFileName = string.Empty;
+    public string WindowTitle =>
+    string.IsNullOrWhiteSpace(CurrentFileName)
+        ? "Spectrum"
+        : $"{CurrentFileName} - Spectrum";
 
     [ObservableProperty]
     private string _currentArtist = string.Empty;
@@ -73,10 +133,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private string _repeatModeLabel = "Repeat: Off";
 
 
+
     private int _volumeBeforeMute = 80;
 
     [ObservableProperty]
     private bool _isMuted;
+
+    [RelayCommand]
+    private void SetPlaybackRate(float rate) => PlaybackRate = rate;
 
     [RelayCommand]
     private void ToggleMute()
@@ -110,6 +174,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         _scanner = new LibraryScannerService(_db);
 
+        EqualizerPresets = _playback.GetEqualizerPresets();
+
         _playback.TimeChanged += (_, time) =>
         {
             Dispatcher.UIThread.Post(() =>
@@ -118,6 +184,16 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                 PositionMs = time;
                 UpdateTimeDisplay();
                 _isUpdatingFromPlayer = false;
+
+                if (Lyrics.Count > 0)
+                {
+                    var index = _lyricsService.GetActiveLineIndex(Lyrics, time);
+                    if (index != ActiveLyricIndex)
+                    {
+                        ActiveLyricIndex = index;
+                        CurrentLyricLine = index >= 0 ? Lyrics[index].Text : string.Empty;
+                    }
+                }
             });
         };
 
@@ -127,6 +203,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             {
                 LengthMs = Math.Max(1, length);
                 UpdateTimeDisplay();
+                RefreshMediaTracks();
             });
         };
 
@@ -145,6 +222,20 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         };
 
         LoadLibraryFromDb();
+
+        var settings = _settingsService.Load();
+        Volume = settings.Volume;
+        PlaybackRate = settings.PlaybackRate;
+        if (settings.IsShuffleEnabled) ToggleShuffle();
+        while (_queue.RepeatMode != settings.RepeatMode) CycleRepeat();
+    }
+
+    partial void OnSelectedEqualizerPresetIndexChanged(int value)
+    {
+        if (value < 0)
+            _playback.DisableEqualizer();
+        else
+            _playback.SetEqualizerPreset((uint)value);
     }
 
     private void LoadLibraryFromDb()
@@ -184,6 +275,14 @@ public partial class MainViewModel : ViewModelBase, IDisposable
                 LibraryItems.Add(item);
             }
         }
+    }
+
+    [RelayCommand]
+    private void PruneLibrary()
+    {
+        var removed = _db.PruneMissingFiles();
+        LoadLibraryFromDb();
+        StatusMessage = $"Cleaned up {removed} missing file(s)";
     }
 
     [RelayCommand]
@@ -305,6 +404,20 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentFileName = item.Title;
         CurrentArtist = item.Artist;
         _playback.LoadAndPlay(item.FilePath);
+        LoadLyrics(item.FilePath);
+        UpdateArtwork(item.FilePath);
+    }
+
+    private void LoadLyrics(string filePath)
+    {
+        Lyrics.Clear();
+        ActiveLyricIndex = -1;
+        CurrentLyricLine = string.Empty;
+
+        var parsed = _lyricsService.LoadForMedia(filePath);
+        foreach (var line in parsed) Lyrics.Add(line);
+
+        HasLyrics = Lyrics.Count > 0;
     }
 
     [RelayCommand]
@@ -360,5 +473,43 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         TimeDisplay = $"{current:mm\\:ss} / {total:mm\\:ss}";
     }
 
-    public void Dispose() => _playback.Dispose();
+    public void RefreshMediaTracks()
+    {
+        AudioTracks.Clear();
+        foreach (var track in _playback.GetAudioTracks()) AudioTracks.Add(track);
+
+        SubtitleTracks.Clear();
+        foreach (var track in _playback.GetSubtitleTracks()) SubtitleTracks.Add(track);
+
+        SelectedAudioTrack = AudioTracks.Count > 0 ? AudioTracks[0] : null;
+        SelectedSubtitleTrack = SubtitleTracks.Count > 0 ? SubtitleTracks[0] : null;
+    }
+
+    partial void OnSelectedAudioTrackChanged(TrackOption? value)
+    {
+        if (value is not null) _playback.SetSubtitleTrack(value.Id);
+    }
+
+    partial void OnSelectedSubtitleTrackChanged(TrackOption? value)
+    {
+        if (value is not null) _playback.SetSubtitleTrack(value.Id);
+    }
+
+    public void LoadExternalSubtitle(string subtitlePath)
+    {
+        if (!System.IO.File.Exists(subtitlePath)) return;
+        if (_playback.AddExternalSubtitle(subtitlePath)) RefreshMediaTracks();
+    }
+
+    public void Dispose()
+    {
+        _settingsService.Save(new AppSettings
+        {
+            Volume = IsMuted ? _volumeBeforeMute : Volume,
+            IsShuffleEnabled = IsShuffleEnabled,
+            RepeatMode = _queue.RepeatMode,
+            PlaybackRate = PlaybackRate
+        });
+        _playback.Dispose();
+    }
 }

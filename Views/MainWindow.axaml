@@ -4,56 +4,267 @@
         xmlns:vlc="using:LibVLCSharp.Avalonia"
         x:Class="Spectrum.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="Spectrum"
-        Width="960" Height="600"
-        Background="#111111">
+        Title="{Binding WindowTitle}"
+        RequestedThemeVariant="Dark"
+        Width="960" Height="580"
+        MinWidth="520" MinHeight="320"
+        Background="#000000"
+        Foreground="#E6E6E6"
+        FontFamily="Segoe UI, Sans-Serif"
+        FontSize="12">
 
-    <Grid RowDefinitions="*,Auto">
+    <Window.Styles>
+        <!-- Crisp, flat classic toolbar buttons (dark mode) -->
+        <Style Selector="Button.vlcTool">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="26"/>
+            <Setter Property="Foreground" Value="#DCDCDC"/>
+        </Style>
+        <Style Selector="Button.vlcTool:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#323236"/>
+            <Setter Property="BorderBrush" Value="#4A4A52"/>
+        </Style>
+        <Style Selector="Button.vlcTool:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#3E3E44"/>
+            <Setter Property="BorderBrush" Value="#5C5C66"/>
+        </Style>
 
-        <!-- Video / Center Stage -->
-        <vlc:VideoView x:Name="PlayerView"
-               Grid.Row="0"
-               HorizontalAlignment="Stretch"
-               VerticalAlignment="Stretch" />
+        <!-- Slightly wider Play button -->
+        <Style Selector="Button.vlcPlay">
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="CornerRadius" Value="2"/>
+            <Setter Property="Background" Value="#2A2A2E"/>
+            <Setter Property="BorderBrush" Value="#45454D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#F0F0F0"/>
+        </Style>
+        <Style Selector="Button.vlcPlay:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#38383E"/>
+            <Setter Property="BorderBrush" Value="#5E5E68"/>
+        </Style>
 
-        <!-- Bottom Transport Bar -->
-        <Border Grid.Row="1" Background="#1E1E1E" Padding="14,10">
-            <StackPanel Spacing="8">
+        <!-- Compact classic menu items (matches dark dropdown popups) -->
+        <Style Selector="MenuItem">
+            <Setter Property="Foreground" Value="#E6E6E6"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="7,2"/>
+            <Setter Property="MinHeight" Value="24"/>
+        </Style>
+        <Style Selector="MenuItem:pointerover /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="#333338"/>
+        </Style>
 
-                <!-- Seek Bar & Timestamp -->
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                    <Slider Grid.Column="0"
-                            Minimum="0"
-                            Maximum="{Binding LengthMs}"
-                            Value="{Binding PositionMs}" />
-                    <TextBlock Grid.Column="1"
+        <!-- Unclipped sliders -->
+        <Style Selector="Slider">
+            <Setter Property="MinHeight" Value="24"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0"/>
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!-- 1. Classic Menu Bar -->
+        <Menu Grid.Row="0" Background="#1E1E22" Foreground="#E6E6E6" BorderBrush="#2E2E34" BorderThickness="0,0,0,1">
+            <MenuItem Header="_Media">
+                <MenuItem Header="Open _File..." Click="OnOpenFileClick"/>
+                <MenuItem Header="Open _Folder (Scan Library)..." Click="OnScanFolderClick"/>
+                <Separator/>
+                <MenuItem Header="Clean Missing Files" Command="{Binding PruneLibraryCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Quit" Click="OnQuitClick"/>
+            </MenuItem>
+
+            <MenuItem Header="_Playback">
+                <MenuItem Header="Play / Pause" Command="{Binding TogglePlayPauseCommand}"/>
+                <MenuItem Header="Stop" Command="{Binding StopCommand}"/>
+                <MenuItem Header="Previous" Command="{Binding PreviousTrackCommand}"/>
+                <MenuItem Header="Next" Command="{Binding NextTrackCommand}"/>
+                <Separator/>
+                <MenuItem Header="Toggle Shuffle" Command="{Binding ToggleShuffleCommand}"/>
+                <MenuItem Header="{Binding RepeatModeLabel}" Command="{Binding CycleRepeatCommand}"/>
+                <Separator/>
+                <MenuItem Header="Speed" ItemsSource="{Binding AvailablePlaybackRates}">
+                    <MenuItem.ItemContainerTheme>
+                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Header" Value="{Binding StringFormat='{}{0:0.##}x'}"/>
+                            <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetPlaybackRateCommand}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </ControlTheme>
+                    </MenuItem.ItemContainerTheme>
+                </MenuItem>
+            </MenuItem>
+
+            <MenuItem Header="_Audio">
+                <MenuItem Header="Mute / Unmute" Command="{Binding ToggleMuteCommand}"/>
+                <MenuItem Header="Audio Track" ItemsSource="{Binding AudioTracks}"/>
+            </MenuItem>
+
+            <MenuItem Header="_Subtitle">
+                <MenuItem Header="Subtitle Track" ItemsSource="{Binding SubtitleTracks}"/>
+            </MenuItem>
+
+            <MenuItem Header="_View">
+                <MenuItem Header="Playlist / Library" Click="OnTogglePlaylistClick"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- 2. Video Stage + Toggleable Playlist -->
+        <Grid Grid.Row="1" Background="#000000">
+            <vlc:VideoView x:Name="PlayerView"
+                           HorizontalAlignment="Stretch"
+                           VerticalAlignment="Stretch"/>
+
+            <!-- Subtle bottom subtitle/lyric line -->
+            <Border VerticalAlignment="Bottom"
+                    HorizontalAlignment="Center"
+                    Margin="16,0,16,14"
+                    Padding="8,3"
+                    Background="#B3000000"
+                    IsVisible="{Binding HasLyrics}">
+                <TextBlock Text="{Binding CurrentLyricLine}"
+                           Foreground="#FFFFFF"
+                           FontSize="15"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"/>
+            </Border>
+
+            <!-- Toggleable Playlist / Library Panel -->
+            <Border x:Name="PlaylistPanel"
+                    IsVisible="False"
+                    Background="#18181B"
+                    BorderBrush="#2E2E34"
+                    BorderThickness="0,1,0,0">
+                <Grid RowDefinitions="Auto,*" Margin="4">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+                        <TextBox Grid.Column="0"
+                                 Watermark="Search..."
+                                 Text="{Binding SearchQuery, Mode=TwoWay}"
+                                 FontSize="12"
+                                 MinHeight="24"
+                                 Padding="6,2"/>
+                        <Button Grid.Column="1" Content="All" Command="{Binding ShowAllLibraryCommand}" Padding="10,2" FontSize="12"/>
+                        <Button Grid.Column="2" Content="Close" Click="OnTogglePlaylistClick" Padding="10,2" FontSize="12"/>
+                    </Grid>
+
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding LibraryItems}"
+                             SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                             Background="#121214"
+                             BorderBrush="#2E2E34"
+                             BorderThickness="1"
+                             Foreground="#E6E6E6"
+                             DoubleTapped="OnLibraryItemDoubleTapped">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="*,180,55" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding Artist}" Foreground="#9A9AA6" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Duration, StringFormat=\{0:mm\\:ss\}}" Foreground="#9A9AA6" HorizontalAlignment="Right" FontSize="12"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 3. Compact Classic VLC Control Bar (Dark) -->
+        <Border Grid.Row="2" Background="#1E1E22" BorderBrush="#2E2E34" BorderThickness="0,1,0,1" Padding="6,4">
+            <StackPanel Spacing="4">
+
+                <!-- Seek Bar Row -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                    <TextBlock Grid.Column="0"
                                Text="{Binding TimeDisplay}"
                                VerticalAlignment="Center"
                                Foreground="#CCCCCC"
-                               FontSize="12" />
-                </Grid>
-
-                <!-- Controls & File Name -->
-                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-                        <Button Content="Open" Click="OnOpenFileClick" />
-                        <Button Content="Play / Pause" Command="{Binding TogglePlayPauseCommand}" />
-                        <Button Content="Stop" Command="{Binding StopCommand}" />
-                    </StackPanel>
-
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding CurrentFileName}"
+                               FontSize="11"/>
+                    <Slider Grid.Column="1"
+                            Minimum="0"
+                            Maximum="{Binding LengthMs}"
+                            Value="{Binding PositionMs}"
+                            VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding CurrentArtist}"
                                VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"
-                               Foreground="#FFFFFF" />
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Text="Vol" Foreground="#AAAAAA" VerticalAlignment="Center" />
-                        <Slider Width="100" Minimum="0" Maximum="100" Value="{Binding Volume}" />
-                    </StackPanel>
+                               Foreground="#9A9AA6"
+                               FontSize="11"
+                               MaxWidth="160"
+                               TextTrimming="CharacterEllipsis"/>
                 </Grid>
 
+                <!-- Transport Toolbar Row -->
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <!-- Play / Pause -->
+                        <Button Classes="vlcPlay" Command="{Binding TogglePlayPauseCommand}" ToolTip.Tip="Play / Pause">
+                            <PathIcon Data="M 2,1 L 12,7 L 2,13 Z" Width="12" Height="12"/>
+                        </Button>
+
+                        <!-- Previous -->
+                        <Button Classes="vlcTool" Command="{Binding PreviousTrackCommand}" ToolTip.Tip="Previous">
+                            <PathIcon Data="M 2,2 H 4 V 12 H 2 Z M 12,2 L 5,7 L 12,12 Z" Width="11" Height="11"/>
+                        </Button>
+
+                        <!-- Stop -->
+                        <Button Classes="vlcTool" Command="{Binding StopCommand}" ToolTip.Tip="Stop">
+                            <PathIcon Data="M 2,2 H 12 V 12 H 2 Z" Width="10" Height="10"/>
+                        </Button>
+
+                        <!-- Next -->
+                        <Button Classes="vlcTool" Command="{Binding NextTrackCommand}" ToolTip.Tip="Next">
+                            <PathIcon Data="M 10,2 H 12 V 12 H 10 Z M 2,2 L 9,7 L 2,12 Z" Width="11" Height="11"/>
+                        </Button>
+
+                        <Border Width="1" Background="#34343C" Margin="4,3"/>
+
+                        <!-- Playlist Toggle -->
+                        <Button Classes="vlcTool" Click="OnTogglePlaylistClick" ToolTip.Tip="Toggle Playlist / Library">
+                            <PathIcon Data="M 1,2 H 13 V 4 H 1 Z M 1,6 H 13 V 8 H 1 Z M 1,10 H 13 V 12 H 1 Z" Width="12" Height="12"/>
+                        </Button>
+
+                        <!-- Repeat -->
+                        <Button Classes="vlcTool" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="{Binding RepeatModeLabel}">
+                            <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z" Width="12" Height="12"/>
+                        </Button>
+
+                        <!-- Shuffle -->
+                        <Button Classes="vlcTool" Command="{Binding ToggleShuffleCommand}" ToolTip.Tip="Shuffle">
+                            <PathIcon Data="M 1,3 H 4 L 9,10 H 12 V 8 L 15,11 L 12,14 V 12 H 8 L 3,5 H 1 Z M 1,11 H 3 L 5,8.5 L 6,10 L 4,13 H 1 Z M 8,5 H 12 V 3 L 15,6 L 12,9 V 7 H 9 L 7.5,9 L 6.5,7.5 Z" Width="12" Height="12"/>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Volume Slider -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="vlcTool" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute">
+                            <PathIcon Data="M 1,5 H 4 L 8,1 V 13 L 4,9 H 1 Z M 10,4 A 4,4 0 0 1 10,10" Width="12" Height="12"/>
+                        </Button>
+                        <Slider Width="95" Minimum="0" Maximum="100" Value="{Binding Volume}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Volume, StringFormat='{}{0}%'}"
+                                   Width="30"
+                                   VerticalAlignment="Center"
+                                   Foreground="#CCCCCC"
+                                   FontSize="11"/>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
         </Border>
+
+        <!-- 4. Classic Thin Status Bar -->
+        <Border Grid.Row="3" Background="#161619" Padding="6,2">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="11" Foreground="#8E8E98"/>
+                <TextBlock Grid.Column="1" Text="{Binding PlaybackRate, StringFormat='{}{0:0.##}x'}" FontSize="11" Foreground="#8E8E98"/>
+            </Grid>
+        </Border>
     </Grid>
-</Window> 
+</Window>

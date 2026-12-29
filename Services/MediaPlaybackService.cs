@@ -1,5 +1,7 @@
 ﻿using System;
 using LibVLCSharp.Shared;
+using System.Collections.Generic;
+using Spectrum.Models;
 
 namespace Spectrum.Services;
 
@@ -18,6 +20,8 @@ public sealed class MediaPlaybackService : IDisposable
     public bool IsPlaying => Player.IsPlaying;
     public long CurrentTimeMs => Player.Time;
     public long LengthMs => Player.Length;
+
+    private Equalizer? _equalizer;
 
     public int Volume
     {
@@ -62,11 +66,86 @@ public sealed class MediaPlaybackService : IDisposable
         if (Player.IsSeekable) Player.Time = Math.Clamp(positionMs, 0, Math.Max(0, Player.Length));
     }
 
+    public List<TrackOption> GetAudioTracks()
+    {
+        var tracks = new List<TrackOption>();
+        var descriptions = Player.AudioTrackDescription;
+        if (descriptions is null) return tracks;
+
+        foreach (var desc in descriptions)
+        {
+            tracks.Add(new TrackOption
+            {
+                Id = desc.Id,
+                Name = string.IsNullOrWhiteSpace(desc.Name) ? $"Audio Track {desc.Id}" : desc.Name
+            });
+        }
+
+        return tracks;
+    }
+
+    public List<TrackOption> GetSubtitleTracks()
+    {
+        var tracks = new List<TrackOption>();
+        var descriptions = Player.SpuDescription;
+        if (descriptions is null) return tracks;
+
+        foreach (var desc in descriptions)
+        {
+            tracks.Add(new TrackOption
+            {
+                Id = desc.Id,
+                Name = string.IsNullOrWhiteSpace(desc.Name) ? $"Subtitle: {desc.Id}" : desc.Name
+            });
+        }
+
+        return tracks;
+    }
+
+    public void SetAudioTrack(int trackId) => Player.SetAudioTrack(trackId);
+
+    public void SetSubtitleTrack(int trackId) => Player.SetSpu(trackId);
+
+    public bool AddExternalSubtitle(string subtitlePath)
+    {
+        return Player.AddSlave(MediaSlaveType.Subtitle, new Uri(subtitlePath).AbsoluteUri, true);
+    }
+
+    public float PlaybackRate
+    {
+        get => Player.Rate;
+        set => Player.SetRate(Math.Clamp(value, 0.25f, 3.0f));
+    }
+
+    public string[] GetEqualizerPresets()
+    {
+        var eq = new Equalizer();
+        var presets = new string[eq.PresetCount];
+        for (uint i = 0; i < eq.PresetCount; i++) presets[i] = eq.PresetName(i) ?? $"Preset {i}";
+        eq.Dispose();
+        return presets;
+    }
+
+    public void SetEqualizerPreset(uint presetIndex)
+    {
+        _equalizer?.Dispose();
+        _equalizer = new Equalizer(presetIndex);
+        Player.SetEqualizer(_equalizer);
+    }
+
+    public void DisableEqualizer()
+    {
+        Player.SetEqualizer(null!);
+        _equalizer?.Dispose();
+        _equalizer = null;
+    }
+
     public void Dispose()
     {
         Player.Stop();
         _currentMedia?.Dispose();
         Player.Dispose();
+        _equalizer?.Dispose();
         _libVLC.Dispose();
     }
 }

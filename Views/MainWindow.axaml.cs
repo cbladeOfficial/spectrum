@@ -22,7 +22,7 @@ public partial class MainWindow : Window
         Closed += (_, _) => (DataContext as MainViewModel)?.Dispose();
     }
 
-    private void OnWindowKeyDown(object sender, KeyEventArgs e)
+    private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
         //prevent issues in txt boxes with space/arrow keys...
 
@@ -93,5 +93,23 @@ public partial class MainWindow : Window
         {
             await vm.ScanFolderAsync(folders[0].Path.LocalPath);
         }
+    }
+
+    private void OnLibraryItemDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm && vm.SelectedItem is not null)
+        {
+            vm.PlayFromLibraryCommand.Execute(vm.SelectedItem);
+        }
+    }
+
+    private void OnTogglePlaylistClick(object? sender, RoutedEventArgs e)
+    {
+        PlaylistPanel.IsVisible = !PlaylistPanel.IsVisible;
+    }
+
+    private void OnQuitClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
     }
 }

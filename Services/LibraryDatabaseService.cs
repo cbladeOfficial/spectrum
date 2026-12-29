@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using Microsoft.Data.Sqlite;
 using Spectrum.Models;
@@ -299,5 +300,35 @@ public sealed class LibraryDatabaseService
         }
 
         return results;
+    }
+
+    public int PruneMissingFiles()
+    {
+        var all = GetAllItems();
+        var missingIds = new List<long>();
+
+        foreach (var item in all)
+        {
+            if (!File.Exists(item.FilePath)) missingIds.Add(item.Id);
+        }
+
+        if (missingIds.Count == 0) return 0;
+
+        using var conn = new SqliteConnection(_connectionString);
+        conn.Open();
+        using var tx = conn.BeginTransaction();
+        using var cmd = conn.CreateCommand();
+        cmd.Transaction = tx;
+        cmd.CommandText = "PRAGMA foreign_keys = ON; DELETE FROM MediaItems WHERE Id = $id;";
+        var pId = cmd.Parameters.Add("$id", SqliteType.Integer);
+
+        foreach (var id in missingIds)
+        {
+            pId.Value = id;
+            cmd.ExecuteNonQuery();
+        }
+
+        tx.Commit();
+        return missingIds.Count;
     }
 }

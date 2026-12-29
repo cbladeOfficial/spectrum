@@ -23,6 +23,25 @@ public sealed class LibraryScannerService
 
     private readonly LibraryDatabaseService _db;
 
+    private static readonly string[] CoverFileNames = ["cover.jpg", "cover.png", "folder.jpg", "folder.png", "front.jpg"];
+
+    public static byte[]? LoadArtworkBytes(string filePath)
+    {
+        var embedded = ExtractEmbeddedArtwork(filePath);
+        if (embedded is { Length: > 0 }) return embedded;
+
+        var dir = Path.GetDirectoryName(filePath);
+        if (string.IsNullOrEmpty(dir)) return null;
+
+        foreach (var name in CoverFileNames)
+        {
+            var candidate = Path.Combine(dir, name);
+            if (File.Exists(candidate)) return File.ReadAllBytes(candidate);
+        }
+
+        return null;
+    }
+
     public LibraryScannerService(LibraryDatabaseService db)
     {
         _db = db;
