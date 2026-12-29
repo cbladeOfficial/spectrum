@@ -5,6 +5,9 @@
         x:Class="Spectrum.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding WindowTitle}"
+        Icon="avares://Spectrum/Assets/spectrum.ico"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
         RequestedThemeVariant="Dark"
         Width="960" Height="580"
         MinWidth="520" MinHeight="320"
@@ -14,7 +17,6 @@
         FontSize="12">
 
     <Window.Styles>
-        <!-- Crisp, flat classic toolbar buttons (dark mode) -->
         <Style Selector="Button.vlcTool">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
@@ -34,7 +36,6 @@
             <Setter Property="BorderBrush" Value="#5C5C66"/>
         </Style>
 
-        <!-- Slightly wider Play button -->
         <Style Selector="Button.vlcPlay">
             <Setter Property="Width" Value="32"/>
             <Setter Property="Height" Value="28"/>
@@ -50,7 +51,6 @@
             <Setter Property="BorderBrush" Value="#5E5E68"/>
         </Style>
 
-        <!-- Compact classic menu items (matches dark dropdown popups) -->
         <Style Selector="MenuItem">
             <Setter Property="Foreground" Value="#E6E6E6"/>
             <Setter Property="FontSize" Value="12"/>
@@ -61,7 +61,6 @@
             <Setter Property="Background" Value="#333338"/>
         </Style>
 
-        <!-- Unclipped sliders -->
         <Style Selector="Slider">
             <Setter Property="MinHeight" Value="24"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -72,7 +71,6 @@
 
     <Grid RowDefinitions="Auto,*,Auto,Auto">
 
-        <!-- 1. Classic Menu Bar -->
         <Menu Grid.Row="0" Background="#1E1E22" Foreground="#E6E6E6" BorderBrush="#2E2E34" BorderThickness="0,0,0,1">
             <MenuItem Header="_Media">
                 <MenuItem Header="Open _File..." Click="OnOpenFileClick"/>
@@ -114,136 +112,196 @@
 
             <MenuItem Header="_View">
                 <MenuItem Header="Playlist / Library" Click="OnTogglePlaylistClick"/>
+                <MenuItem Header="Media Information" Click="OnToggleInfoClick"/>
             </MenuItem>
         </Menu>
 
-        <!-- 2. Video Stage + Toggleable Playlist -->
-        <Grid Grid.Row="1" Background="#000000">
-            <vlc:VideoView x:Name="PlayerView"
-                           HorizontalAlignment="Stretch"
-                           VerticalAlignment="Stretch"/>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Background="#000000">
 
-            <!-- Subtle bottom subtitle/lyric line -->
-            <Border VerticalAlignment="Bottom"
-                    HorizontalAlignment="Center"
-                    Margin="16,0,16,14"
-                    Padding="8,3"
-                    Background="#B3000000"
-                    IsVisible="{Binding HasLyrics}">
-                <TextBlock Text="{Binding CurrentLyricLine}"
-                           Foreground="#FFFFFF"
-                           FontSize="15"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap"/>
-            </Border>
+            <Grid Grid.Column="0" Background="#000000">
+                <vlc:VideoView x:Name="PlayerView"
+                               HorizontalAlignment="Stretch"
+                               VerticalAlignment="Stretch"/>
 
-            <!-- Toggleable Playlist / Library Panel -->
-            <Border x:Name="PlaylistPanel"
-                    IsVisible="False"
-                    Background="#18181B"
-                    BorderBrush="#2E2E34"
-                    BorderThickness="0,1,0,0">
-                <Grid RowDefinitions="Auto,*" Margin="4">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
-                        <TextBox Grid.Column="0"
-                                 Watermark="Search..."
-                                 Text="{Binding SearchQuery, Mode=TwoWay}"
-                                 FontSize="12"
-                                 MinHeight="24"
-                                 Padding="6,2"/>
-                        <Button Grid.Column="1" Content="All" Command="{Binding ShowAllLibraryCommand}" Padding="10,2" FontSize="12"/>
-                        <Button Grid.Column="2" Content="Close" Click="OnTogglePlaylistClick" Padding="10,2" FontSize="12"/>
-                    </Grid>
+                <Border VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center"
+                        Margin="16,0,16,14"
+                        Padding="8,3"
+                        Background="#B3000000"
+                        IsVisible="{Binding HasLyrics}">
+                    <TextBlock Text="{Binding CurrentLyricLine}"
+                               Foreground="#FFFFFF"
+                               FontSize="15"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"/>
+                </Border>
 
-                    <ListBox Grid.Row="1"
-                             ItemsSource="{Binding LibraryItems}"
-                             SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
-                             Background="#121214"
-                             BorderBrush="#2E2E34"
-                             BorderThickness="1"
-                             Foreground="#E6E6E6"
-                             DoubleTapped="OnLibraryItemDoubleTapped">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <Grid ColumnDefinitions="*,180,55" ColumnSpacing="8">
-                                    <TextBlock Grid.Column="0" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="12"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding Artist}" Foreground="#9A9AA6" TextTrimming="CharacterEllipsis" FontSize="12"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding Duration, StringFormat=\{0:mm\\:ss\}}" Foreground="#9A9AA6" HorizontalAlignment="Right" FontSize="12"/>
+                <Border x:Name="PlaylistPanel"
+                        IsVisible="False"
+                        Background="#18181B"
+                        BorderBrush="#2E2E34"
+                        BorderThickness="0,1,0,0">
+                    <Grid RowDefinitions="Auto,*" Margin="4">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
+                            <TextBox Grid.Column="0"
+                                     Watermark="Search..."
+                                     Text="{Binding SearchQuery, Mode=TwoWay}"
+                                     FontSize="12"
+                                     MinHeight="24"
+                                     Padding="6,2"/>
+                            <Button Grid.Column="1" Content="All" Command="{Binding ShowAllLibraryCommand}" Padding="10,2" FontSize="12"/>
+                            <Button Grid.Column="2" Content="Close" Click="OnTogglePlaylistClick" Padding="10,2" FontSize="12"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1" RowDefinitions="Auto,*">
+                            <Border Grid.Row="0" Background="#1E1E22" BorderBrush="#2E2E34" BorderThickness="1,1,1,0" Padding="12,5">
+                                <Grid ColumnDefinitions="*,220,60" ColumnSpacing="10">
+                                    <TextBlock Grid.Column="0" Text="Title" FontSize="11" FontWeight="SemiBold" Foreground="#9A9AA6"/>
+                                    <TextBlock Grid.Column="1" Text="Artist" FontSize="11" FontWeight="SemiBold" Foreground="#9A9AA6"/>
+                                    <TextBlock Grid.Column="2" Text="Duration" FontSize="11" FontWeight="SemiBold" Foreground="#9A9AA6" HorizontalAlignment="Right"/>
                                 </Grid>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Grid>
+                            </Border>
+
+                            <ListBox Grid.Row="1"
+                                     ItemsSource="{Binding LibraryItems}"
+                                     SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                                     Background="#121214"
+                                     BorderBrush="#2E2E34"
+                                     BorderThickness="1"
+                                     Foreground="#E6E6E6"
+                                     DoubleTapped="OnLibraryItemDoubleTapped">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        <Setter Property="Padding" Value="12,4"/>
+                                        <Setter Property="MinHeight" Value="26"/>
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid ColumnDefinitions="*,220,60" ColumnSpacing="10">
+                                            <TextBlock Grid.Column="0" Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Artist}" Foreground="#9A9AA6" TextTrimming="CharacterEllipsis" FontSize="12"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Duration, StringFormat=\{0:mm\\:ss\}}" Foreground="#9A9AA6" HorizontalAlignment="Right" FontSize="12"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border x:Name="InfoPanel"
+                    Grid.Column="1"
+                    Width="248"
+                    IsVisible="False"
+                    Background="#1C1C20"
+                    BorderBrush="#2C2C32"
+                    BorderThickness="1,0,0,0"
+                    Padding="8">
+                <ScrollViewer>
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="Media Information" FontSize="12" FontWeight="SemiBold" Foreground="#DCDCDC" VerticalAlignment="Center"/>
+                            <Button Grid.Column="1" Classes="vlcTool" Click="OnToggleInfoClick" Width="20" Height="20" Padding="2">
+                                <PathIcon Data="M 2,2 L 10,10 M 10,2 L 2,10" Width="9" Height="9"/>
+                            </Button>
+                        </Grid>
+
+                        <Border Background="#111114"
+                                BorderBrush="#2C2C32"
+                                BorderThickness="1"
+                                Height="200"
+                                ClipToBounds="True">
+                            <Image Source="{Binding CurrentArtwork}" Stretch="Uniform"/>
+                        </Border>
+
+                        <Grid ColumnDefinitions="56,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="6">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Title" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedItem.Title}" FontSize="11" Foreground="#E6E6E6" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Artist" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedItem.Artist}" FontSize="11" Foreground="#DCDCDC" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Album" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedItem.Album}" FontSize="11" Foreground="#DCDCDC" TextWrapping="Wrap"/>
+
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="Year" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedItem.Year}" FontSize="11" Foreground="#DCDCDC"/>
+
+                            <TextBlock Grid.Row="4" Grid.Column="0" Text="Track" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding SelectedItem.TrackNumber}" FontSize="11" Foreground="#DCDCDC"/>
+
+                            <TextBlock Grid.Row="5" Grid.Column="0" Text="Path" FontSize="11" Foreground="#888894"/>
+                            <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding SelectedItem.FilePath}" FontSize="11" Foreground="#9A9AA6" TextWrapping="Wrap"/>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
             </Border>
         </Grid>
 
-        <!-- 3. Compact Classic VLC Control Bar (Dark) -->
         <Border Grid.Row="2" Background="#1E1E22" BorderBrush="#2E2E34" BorderThickness="0,1,0,1" Padding="6,4">
             <StackPanel Spacing="4">
 
-                <!-- Seek Bar Row -->
                 <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
                     <TextBlock Grid.Column="0"
-                               Text="{Binding TimeDisplay}"
+                               Text="{Binding CurrentTimeDisplay}"
                                VerticalAlignment="Center"
                                Foreground="#CCCCCC"
-                               FontSize="11"/>
+                               FontSize="11"
+                               Width="38"/>
                     <Slider Grid.Column="1"
                             Minimum="0"
                             Maximum="{Binding LengthMs}"
                             Value="{Binding PositionMs}"
                             VerticalAlignment="Center"/>
                     <TextBlock Grid.Column="2"
-                               Text="{Binding CurrentArtist}"
+                               Text="{Binding TotalDurationDisplay}"
                                VerticalAlignment="Center"
-                               Foreground="#9A9AA6"
+                               Foreground="#CCCCCC"
                                FontSize="11"
-                               MaxWidth="160"
-                               TextTrimming="CharacterEllipsis"/>
+                               Width="38"
+                               TextAlignment="Right"/>
                 </Grid>
 
-                <!-- Transport Toolbar Row -->
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                        <!-- Play / Pause -->
                         <Button Classes="vlcPlay" Command="{Binding TogglePlayPauseCommand}" ToolTip.Tip="Play / Pause">
                             <PathIcon Data="M 2,1 L 12,7 L 2,13 Z" Width="12" Height="12"/>
                         </Button>
 
-                        <!-- Previous -->
                         <Button Classes="vlcTool" Command="{Binding PreviousTrackCommand}" ToolTip.Tip="Previous">
                             <PathIcon Data="M 2,2 H 4 V 12 H 2 Z M 12,2 L 5,7 L 12,12 Z" Width="11" Height="11"/>
                         </Button>
 
-                        <!-- Stop -->
                         <Button Classes="vlcTool" Command="{Binding StopCommand}" ToolTip.Tip="Stop">
                             <PathIcon Data="M 2,2 H 12 V 12 H 2 Z" Width="10" Height="10"/>
                         </Button>
 
-                        <!-- Next -->
                         <Button Classes="vlcTool" Command="{Binding NextTrackCommand}" ToolTip.Tip="Next">
                             <PathIcon Data="M 10,2 H 12 V 12 H 10 Z M 2,2 L 9,7 L 2,12 Z" Width="11" Height="11"/>
                         </Button>
 
                         <Border Width="1" Background="#34343C" Margin="4,3"/>
 
-                        <!-- Playlist Toggle -->
                         <Button Classes="vlcTool" Click="OnTogglePlaylistClick" ToolTip.Tip="Toggle Playlist / Library">
                             <PathIcon Data="M 1,2 H 13 V 4 H 1 Z M 1,6 H 13 V 8 H 1 Z M 1,10 H 13 V 12 H 1 Z" Width="12" Height="12"/>
                         </Button>
 
-                        <!-- Repeat -->
                         <Button Classes="vlcTool" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="{Binding RepeatModeLabel}">
                             <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z" Width="12" Height="12"/>
                         </Button>
 
-                        <!-- Shuffle -->
                         <Button Classes="vlcTool" Command="{Binding ToggleShuffleCommand}" ToolTip.Tip="Shuffle">
                             <PathIcon Data="M 1,3 H 4 L 9,10 H 12 V 8 L 15,11 L 12,14 V 12 H 8 L 3,5 H 1 Z M 1,11 H 3 L 5,8.5 L 6,10 L 4,13 H 1 Z M 8,5 H 12 V 3 L 15,6 L 12,9 V 7 H 9 L 7.5,9 L 6.5,7.5 Z" Width="12" Height="12"/>
                         </Button>
+
+                        <Button Classes="vlcTool" Click="OnToggleInfoClick" ToolTip.Tip="Media Information">
+                            <PathIcon Data="M 7,1 A 6,6 0 1 0 7,13 A 6,6 0 1 0 7,1 Z M 6.3,5.5 H 7.7 V 10 H 6.3 Z M 6.3,3.5 H 7.7 V 4.7 H 6.3 Z" Width="12" Height="12"/>
+                        </Button>
                     </StackPanel>
 
-                    <!-- Volume Slider -->
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
                         <Button Classes="vlcTool" Command="{Binding ToggleMuteCommand}" ToolTip.Tip="Mute">
                             <PathIcon Data="M 1,5 H 4 L 8,1 V 13 L 4,9 H 1 Z M 10,4 A 4,4 0 0 1 10,10" Width="12" Height="12"/>
@@ -259,7 +317,6 @@
             </StackPanel>
         </Border>
 
-        <!-- 4. Classic Thin Status Bar -->
         <Border Grid.Row="3" Background="#161619" Padding="6,2">
             <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="11" Foreground="#8E8E98"/>

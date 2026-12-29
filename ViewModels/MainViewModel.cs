@@ -41,11 +41,18 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         CurrentArtwork?.Dispose();
         CurrentArtwork = null;
 
-        var bytes = LibraryScannerService.LoadArtworkBytes(filePath);
-        if (bytes is { Length: > 0 })
+        try
         {
-            using var ms = new MemoryStream(bytes);
-            CurrentArtwork = new Avalonia.Media.Imaging.Bitmap(ms);
+            var bytes = LibraryScannerService.LoadArtworkBytes(filePath);
+            if (bytes is { Length: > 0 })
+            {
+                using var ms = new MemoryStream(bytes);
+                CurrentArtwork = new Avalonia.Media.Imaging.Bitmap(ms);
+            }
+        }
+        catch
+        {
+            CurrentArtwork = null;
         }
     }
 
@@ -101,6 +108,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     string.IsNullOrWhiteSpace(CurrentFileName)
         ? "Spectrum"
         : $"{CurrentFileName} - Spectrum";
+
+    [ObservableProperty]
+    private string _currentTimeDisplay = "00:00";
+
+    [ObservableProperty]
+    private string _totalDurationDisplay = "00:00";
 
     [ObservableProperty]
     private string _currentArtist = string.Empty;
@@ -240,11 +253,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     private void LoadLibraryFromDb()
     {
-        //LibraryItems.Clear();
         _allLibraryItems = _db.GetAllItems();
+        ApplyFilter();
         LoadPlaylistsFromDb();
-        //foreach (var item in items) LibraryItems.Add(item);
-
         StatusMessage = $"{LibraryItems.Count} items in library";
     }
 
@@ -347,7 +358,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             var found = await _scanner.ScanFolderAsync(folderPath);
             LoadLibraryFromDb();
-            StatusMessage = $"Scanning {folderPath}";
+            StatusMessage = $"Scanned and indexed {found.Count} files ({_allLibraryItems.Count} total)";
         } catch (Exception ex)
         {
             StatusMessage = $"Scan failed. Error: {ex.Message}";
@@ -470,7 +481,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         var current = TimeSpan.FromMilliseconds(Math.Max(0, PositionMs));
         var total = TimeSpan.FromMilliseconds(Math.Max(0, LengthMs));
-        TimeDisplay = $"{current:mm\\:ss} / {total:mm\\:ss}";
+        CurrentTimeDisplay = $"{current:mm\\:ss}";
+        TotalDurationDisplay = $"{total:mm\\:ss}";
     }
 
     public void RefreshMediaTracks()

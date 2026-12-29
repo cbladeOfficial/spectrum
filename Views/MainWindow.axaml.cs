@@ -100,12 +100,21 @@ public partial class MainWindow : Window
         if (DataContext is MainViewModel vm && vm.SelectedItem is not null)
         {
             vm.PlayFromLibraryCommand.Execute(vm.SelectedItem);
+            PlaylistPanel.IsVisible = false;
+            PlayerView.IsVisible = true;
         }
     }
 
     private void OnTogglePlaylistClick(object? sender, RoutedEventArgs e)
     {
-        PlaylistPanel.IsVisible = !PlaylistPanel.IsVisible;
+        var showPlaylist = !PlaylistPanel.IsVisible;
+        PlaylistPanel.IsVisible = showPlaylist;
+        PlayerView.IsVisible = !showPlaylist;
+    }
+
+    private void OnToggleInfoClick(object? sender, RoutedEventArgs e)
+    {
+        InfoPanel.IsVisible = !InfoPanel.IsVisible;
     }
 
     private void OnQuitClick(object? sender, RoutedEventArgs e)
