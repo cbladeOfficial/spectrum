@@ -1,22 +1,59 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Spectrum.ViewModels"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vlc="using:LibVLCSharp.Avalonia"
         x:Class="Spectrum.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
-        Title="Spectrum">
+        Title="Spectrum"
+        Width="960" Height="600"
+        Background="#111111">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+    <Grid RowDefinitions="*,Auto">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+        <!-- Video / Center Stage -->
+        <vlc:VideoView x:Name="PlayerView"
+               Grid.Row="0"
+               HorizontalAlignment="Stretch"
+               VerticalAlignment="Stretch" />
 
-</Window>
+        <!-- Bottom Transport Bar -->
+        <Border Grid.Row="1" Background="#1E1E1E" Padding="14,10">
+            <StackPanel Spacing="8">
+
+                <!-- Seek Bar & Timestamp -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <Slider Grid.Column="0"
+                            Minimum="0"
+                            Maximum="{Binding LengthMs}"
+                            Value="{Binding PositionMs}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding TimeDisplay}"
+                               VerticalAlignment="Center"
+                               Foreground="#CCCCCC"
+                               FontSize="12" />
+                </Grid>
+
+                <!-- Controls & File Name -->
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                        <Button Content="Open" Click="OnOpenFileClick" />
+                        <Button Content="Play / Pause" Command="{Binding TogglePlayPauseCommand}" />
+                        <Button Content="Stop" Command="{Binding StopCommand}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding CurrentFileName}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="#FFFFFF" />
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="Vol" Foreground="#AAAAAA" VerticalAlignment="Center" />
+                        <Slider Width="100" Minimum="0" Maximum="100" Value="{Binding Volume}" />
+                    </StackPanel>
+                </Grid>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window> 
