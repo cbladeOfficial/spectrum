@@ -170,6 +170,30 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         }
     }
 
+    [RelayCommand]
+    private void SetSubtitleTrack(TrackOption? track)
+    {
+        if (track is null)
+        {
+            _playback.SetSubtitleTrack(-1);
+            SelectedSubtitleTrack = null;
+            StatusMessage = "Subtitles off";
+            return;
+        }
+
+        _playback.SetSubtitleTrack(track.Id);
+        SelectedSubtitleTrack = track;
+        StatusMessage = track.Id == -1 ? "Subtitles off" : $"Subtitle: {track.Name}";
+    }
+
+    [RelayCommand]
+    private void DisableSubtitles()
+    {
+        _playback.SetSubtitleTrack(-1);
+        SelectedSubtitleTrack = null;
+        StatusMessage = "Subtitles off";
+    }
+
     public void SeekRelative(long deltaMs)
     {
         _playback.Seek(_playback.CurrentTimeMs + deltaMs);
@@ -499,7 +523,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     partial void OnSelectedAudioTrackChanged(TrackOption? value)
     {
-        if (value is not null) _playback.SetSubtitleTrack(value.Id);
+        if (value is not null) _playback.SetAudioTrack(value.Id);
     }
 
     partial void OnSelectedSubtitleTrackChanged(TrackOption? value)

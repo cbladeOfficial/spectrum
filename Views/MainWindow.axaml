@@ -107,7 +107,17 @@
             </MenuItem>
 
             <MenuItem Header="_Subtitle">
-                <MenuItem Header="Subtitle Track" ItemsSource="{Binding SubtitleTracks}"/>
+                <MenuItem Header="Disable Subtitles" Command="{Binding DisableSubtitlesCommand}"/>
+                <Separator/>
+                <MenuItem Header="Subtitle Track" ItemsSource="{Binding SubtitleTracks}">
+                    <MenuItem.ItemContainerTheme>
+                        <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+                            <Setter Property="Header" Value="{Binding}"/>
+                            <Setter Property="Command" Value="{Binding $parent[Window].((vm:MainViewModel)DataContext).SetSubtitleTrackCommand}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </ControlTheme>
+                    </MenuItem.ItemContainerTheme>
+                </MenuItem>
             </MenuItem>
 
             <MenuItem Header="_View">
@@ -318,10 +328,7 @@
         </Border>
 
         <Border Grid.Row="3" Background="#161619" Padding="6,2">
-            <Grid ColumnDefinitions="*,Auto">
-                <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" FontSize="11" Foreground="#8E8E98"/>
-                <TextBlock Grid.Column="1" Text="{Binding PlaybackRate, StringFormat='{}{0:0.##}x'}" FontSize="11" Foreground="#8E8E98"/>
-            </Grid>
+            <TextBlock Text="{Binding StatusMessage}" FontSize="11" Foreground="#8E8E98"/>
         </Border>
     </Grid>
 </Window>
