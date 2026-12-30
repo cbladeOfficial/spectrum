@@ -1,4 +1,4 @@
-# <img src="[https://cbladeofficial.github.io/spectrum/Assets/spectrum.ico](https://cbladeofficial.github.io/spectrum/Assets/spectrum.ico)" height="28" alt="Spectrum Logo" /> Spectrum
+# Spectrum
 
 **[Documentation](https://cbladeofficial.github.io/spectrum/docs.html)**
 
