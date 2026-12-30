@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Spectrum</title>
+    <link rel="stylesheet" href="index.css" />
+    <script src="index.js"></script>
+    <style>
+      table {
+        border-collapse: collapse;
+        border-color: white;
+      }
+      th,
+      td {
+        padding: 10px 14px;
+      }
+    </style>
+  </head>
+  <body bgcolor="#222222" text="#090D11" vlink="white" alink="white">
+    <div class="container">
+      <div class="top-menu">
+        <img
+          src="Assets/spectrum.ico"
+          style="height: 28pt"
+          alt="Spectrum Logo"
+          title="Spectrum Logo"
+        />&nbsp;spectrum
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <a href="index.html">Home</a>&nbsp;&nbsp;&nbsp;
+        <a href="docs.html"><b>Documentation</b></a
+        >&nbsp;&nbsp;&nbsp;
+        <a href="https://github.com/cbladeOfficial/spectrum">GitHub</a
+        >&nbsp;&nbsp;&nbsp;
+      </div>
+      <div class="main">
+        <br /><br /><br />
+        <span style="font-size: 28pt">Documentation</span>
+        <p style="margin-top: 15px; font-size: 16pt; width: 60%">
+          Basic guide on how everything works inside Spectrum and how to fix
+          common issues if you run into them...
+          <br /><br />
+          Jump to section:
+          <a href="#opening" style="color: white; text-decoration: underline"
+            >Opening Media</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#library" style="color: white; text-decoration: underline"
+            >Library &amp; Playlist</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#info" style="color: white; text-decoration: underline"
+            >Media Info</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#playback" style="color: white; text-decoration: underline"
+            >Playback &amp; Lyrics</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#keys" style="color: white; text-decoration: underline"
+            >Keyboard Shortcuts</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#formats" style="color: white; text-decoration: underline"
+            >Supported Formats</a
+          >&nbsp;&nbsp;|&nbsp;&nbsp;
+          <a href="#issues" style="color: white; text-decoration: underline"
+            >Troubleshooting</a
+          >
+        </p>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="opening" style="font-size: 28pt">Opening Media</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          You can either play a single file straight away or scan a whole folder
+          so everything shows up in the library list
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Option</th>
+            <th align="left">What it does</th>
+          </tr>
+          <tr>
+            <td>Media &gt; Open File</td>
+            <td>
+              Opens a file picker for one audio or video file and starts playing
+              it right away
+            </td>
+          </tr>
+          <tr>
+            <td>Media &gt; Open Folder (Scan Library)</td>
+            <td>
+              Scans the folder and all subfolders then saves track info into the
+              local SQLite database
+            </td>
+          </tr>
+          <tr>
+            <td>Media &gt; Clean Missing Files</td>
+            <td>
+              Checks your saved library and removes entries for files you moved
+              or deleted
+            </td>
+          </tr>
+          <tr>
+            <td>Media &gt; Quit</td>
+            <td>
+              Saves your current volume repeat shuffle and speed settings and
+              closes the app
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="library" style="font-size: 28pt">Library &amp; Playlist</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          The library view overlays the player so you can browse and search your
+          scanned files without leaving the app
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Control</th>
+            <th align="left">How it works</th>
+          </tr>
+          <tr>
+            <td>Playlist / Library button</td>
+            <td>
+              Toggles the library view on or off<br />
+              You can also use View &gt; Playlist / Library
+            </td>
+          </tr>
+          <tr>
+            <td>Search box</td>
+            <td>Filters the list by title or artist as you type</td>
+          </tr>
+          <tr>
+            <td>All button</td>
+            <td>
+              Clears the search box and goes back to showing every scanned item
+            </td>
+          </tr>
+          <tr>
+            <td>Close button</td>
+            <td>Hides the library view and brings back the video surface</td>
+          </tr>
+          <tr>
+            <td>Double-click a video</td>
+            <td>
+              Starts playing the video and automatically switches back to Video
+              view
+            </td>
+          </tr>
+          <tr>
+            <td>Double-click an audio file</td>
+            <td>
+              Starts playing the track while keeping the library list open so
+              you can keep browsing
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="info" style="font-size: 28pt">Media Information</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          Click the info button on the bottom toolbar or go to View &gt; Media
+          Information to open the side panel on the right
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Field</th>
+            <th align="left">Source</th>
+          </tr>
+          <tr>
+            <td>Album Art</td>
+            <td>
+              Embedded cover inside the media file<br />
+              or cover.jpg / cover.png / folder.jpg / folder.png / front.jpg in
+              the same folder
+            </td>
+          </tr>
+          <tr>
+            <td>Title / Artist / Album</td>
+            <td>
+              Read from file tags using TagLibSharp<br />
+              Falls back to the file name if no title tag is found
+            </td>
+          </tr>
+          <tr>
+            <td>Year &amp; Track</td>
+            <td>Read directly from embedded metadata tags</td>
+          </tr>
+          <tr>
+            <td>Path</td>
+            <td>Full local file path on your drive</td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="playback" style="font-size: 28pt"
+          >Playback Subtitles &amp; Lyrics</span
+        >
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Feature</th>
+            <th align="left">How to use it</th>
+          </tr>
+          <tr>
+            <td>Playback Speed</td>
+            <td>
+              Go to Playback &gt; Speed to pick between 0.5x 0.75x 1.0x 1.25x
+              1.5x and 2.0x
+            </td>
+          </tr>
+          <tr>
+            <td>Repeat Modes</td>
+            <td>
+              Click the Repeat button to cycle through Off (dimmed) All (bright)
+              and One (bright with a 1 badge)
+            </td>
+          </tr>
+          <tr>
+            <td>Shuffle</td>
+            <td>
+              Click the Shuffle button on the toolbar or use Playback &gt;
+              Toggle Shuffle
+            </td>
+          </tr>
+          <tr>
+            <td>Audio Tracks</td>
+            <td>
+              Switch embedded audio streams from Audio &gt; Audio Track<br />
+              or mute from Audio &gt; Mute / Unmute
+            </td>
+          </tr>
+          <tr>
+            <td>Subtitles</td>
+            <td>
+              Pick a track from Subtitle &gt; Subtitle Track<br />
+              or turn them off with Subtitle &gt; Disable Subtitles
+            </td>
+          </tr>
+          <tr>
+            <td>Synced Lyrics</td>
+            <td>
+              Put a .lrc file with the exact same name in the same folder as
+              your song<br />
+              for example song.mp3 and song.lrc
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="keys" style="font-size: 28pt">Keyboard Shortcuts</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          These work whenever the Spectrum window is focused except when you are
+          typing inside the search box
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Key</th>
+            <th align="left">Action</th>
+          </tr>
+          <tr>
+            <td>Space / Media Play-Pause</td>
+            <td>Play or pause the current track</td>
+          </tr>
+          <tr>
+            <td>Left Arrow</td>
+            <td>Seek back 5 seconds</td>
+          </tr>
+          <tr>
+            <td>Right Arrow</td>
+            <td>Seek forward 5 seconds</td>
+          </tr>
+          <tr>
+            <td>Media Stop</td>
+            <td>Stop playback and reset the seek bar to 00:00</td>
+          </tr>
+          <tr>
+            <td>Media Next Track</td>
+            <td>Skip to the next item in the queue</td>
+          </tr>
+          <tr>
+            <td>Media Previous Track</td>
+            <td>Restart track if past 3 seconds or go to the previous item</td>
+          </tr>
+          <tr>
+            <td>Volume Up / Down / Mute</td>
+            <td>Raise lower or mute Spectrum volume</td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="formats" style="font-size: 28pt">Supported Formats</span>
+        <p style="margin-top: 10px; font-size: 16pt; width: 60%">
+          Playback runs on LibVLC so most common and older formats work out of
+          the box
+        </p>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Type</th>
+            <th align="left">Extensions</th>
+          </tr>
+          <tr>
+            <td>Audio</td>
+            <td>
+              .mp3 .flac .wav .aac .m4a .m4b .m4p .alac .ogg .oga .opus .wma
+              .aiff .aif .aifc .ape .wv .mpc .tta .dsf .dff .ac3 .eac3 .dts .amr
+              .mid .midi .mka .mp2
+            </td>
+          </tr>
+          <tr>
+            <td>Video</td>
+            <td>
+              .mp4 .m4v .mkv .avi .mov .wmv .webm .flv .f4v .mpg .mpeg .mpe .mpv
+              .m2v .m2ts .mts .ts .vob .ogv .3gp .3g2 .asf .divx .xvid .rm .rmvb
+              .mxf .dv .wtv
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+
+        <span id="issues" style="font-size: 28pt">Troubleshooting</span>
+        <table
+          border="1"
+          cellspacing="0"
+          style="margin-top: 15px; font-size: 14pt; width: 60%"
+        >
+          <tr>
+            <th align="left">Problem</th>
+            <th align="left">What to try</th>
+          </tr>
+          <tr>
+            <td>Linux or macOS fails to play media</td>
+            <td>
+              Make sure VLC (libvlc) is installed on your system<br />
+              Windows builds already bundle LibVLC inside the download
+            </td>
+          </tr>
+          <tr>
+            <td>macOS blocks the app from opening</td>
+            <td>
+              Run xattr -cr . inside the extracted folder and chmod +x Spectrum
+              before launching with ./Spectrum
+            </td>
+          </tr>
+          <tr>
+            <td>Volume media keys change system volume instead</td>
+            <td>
+              Some keyboards and drivers catch Volume keys at the OS level
+              before they reach Spectrum
+            </td>
+          </tr>
+          <tr>
+            <td>Found another bug</td>
+            <td>
+              Report it on
+              <a
+                href="https://github.com/cbladeOfficial/spectrum/issues"
+                style="text-decoration: underline; color: white"
+                >GitHub Issues</a
+              >
+              with your OS and what kind of file you tried to play
+            </td>
+          </tr>
+        </table>
+
+        <br /><br />
+      </div>
+    </div>
+  </body>
+</html>

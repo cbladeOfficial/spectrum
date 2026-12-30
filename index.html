@@ -14,7 +14,7 @@
           style="height: 28pt"
           alt="Spectrum Logo"
           title="Spectrum Logo"
-        />
+        />&nbsp;spectrum
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <a href="index.html"><b>Home</b></a
         >&nbsp;&nbsp;&nbsp;
@@ -43,12 +43,95 @@
         <br /><br />
         <hr size="1" color="white" style="width: 60%" />
         <br />
-        <span style="font-size: 28pt">Some screenshots...</span>
-        <p style="margin-top: 15px; font-size: 16pt">
-          
+        <span style="font-size: 28pt;">Some screenshots...</span><br>
+        <p>
+          <a href="website_imgs/ss1.webp"><img
+            src="website_imgs/ss1.webp"
+            alt="screenshot 1"
+            style="height: 20%;width: 20%;cursor: pointer;"
+            title="Click to view larger screenshot"
+            border="1"
+          /></a>&nbsp;&nbsp;
+          <a href="website_imgs/ss2.webp"><img
+            src="website_imgs/ss2.webp"
+            alt="screenshot 2"
+            style="height: 20%;width: 20%;cursor: pointer;"
+            border="1"
+            title="Click to view larger screenshot"
+          /></a>&nbsp;&nbsp;
+          <a href="website_imgs/ss3.webp"><img
+            src="website_imgs/ss3.webp"
+            alt="screenshot 3"
+            style="height: 20%;width: 20%;cursor: pointer;"
+            border="1"
+            title="Click to view larger screenshot"
+          /></a>&nbsp;&nbsp;
+          <a href="website_imgs/ss4.webp"><img
+            src="website_imgs/ss4.webp"
+            alt="screenshot 4"
+            style="height: 20%;width: 20%;cursor: pointer;"
+            title="Click to view larger screenshot"
+            border="1"
+          /></a>
         </p>
         <br /><br />
         <hr size="1" color="white" style="width: 60%" />
+        <br />
+        <span style="font-size: 28pt;">Installing and running it...</span>
+        <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
+          <br><span style="font-size: 20pt;">Windows (x64)</span><br>
+          <h3 style="margin-top: 10px;">Installer</h3>
+          <ul type="square" style="padding:15px;">
+            <li>Download Spectrum-win-x64-Setup.exe from the <a href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0" style="text-decoration: underline;">GitHub Releases</a> page.</li>
+            <li>Run the setup executable and follow the wizard.</li>
+            <li>Launch Spectrum from the Start Menu or desktop shortcut!</li>
+          </ul>
+          <h3 style="margin-top: 10px;">Portable</h3>
+          <ul type="square" style="padding:15px;">
+            <li>Download Spectrum-win-x64.zip from the <a href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0" style="text-decoration: underline;">GitHub Releases</a> page.</li>
+            <li>Extract the archive anywhere you like.</li>
+            <li>Run Spectrum.exe from the extracted folder.</li>
+          </ul>
+        </p>
+        <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
+          <br><span style="font-size: 20pt;">Linux (x64)</span><br>
+          <h3 style="margin-top: 10px;">Prerequisites: libvlc library installed, so for that we need to have VLC installed.</h3>
+          <ul type="square" style="padding:15px;">
+            <li>First install VLC if not already done so.<br><br>
+            Ubuntu / Debian = sudo apt install vlc<br>
+            Fedora = sudo dnf install vlc<br>
+            Arch Linux = sudo pacman -S vlc</li><br>
+            <li>Download Spectrum-linux-x64.tar.gz, extract it, and run Spectrum<br><br>
+            tar -xzf Spectrum-linux-x64.tar.gz<br>
+            cd Spectrum-linux-x64<br>
+            chmod +x Spectrum<br>
+            ./Spectrum</li>
+          </ul>
+        </p>
+        <p class="" margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
+          <br><span style="font-size: 20pt;">macOS</span><br>
+          <h3 style="margin-top: 10px;">You need to install VLC here too for the same reason as above in case not installed already.
+            <br>And from <a style="text-decoration: underline;" href="https://github.com/cbladeOfficial/spectrum/releases/tag/v1.0">GitHub Releases</a>, Pick Spectrum-osx-arm64.tar.gz for Apple Silicon (M1-M4) or Spectrum-osx-x64.tar.gz for Intel Macs.
+          </h3>
+          <ul type="square" style="padding:15px;">
+            <li>Install VLC into /Applications/VLC.app for the libVLC library</li>
+            <li>Extract the archive and run Spectrum from Terminal<br><br>
+            tar -xzf Spectrum-osx-arm64.tar.gz<br>
+            cd Spectrum-osx-arm64<br>
+            chmod +x Spectrum<br>
+            xattr -cr .<br>
+            ./Spectrum</li>
+          </ul>
+        </p>
+        Now to run the app and getting help with the features, you should check out the <a href="docs.html" style="text-decoration: underline;">documentation</a>.
+        <br /><br />
+        <hr size="1" color="white" style="width: 60%" />
+        <br />
+        <span style="font-size: 28pt;">Was AI used in making this project?</span>
+        <p style="margin-top: 15px; font-size: 16pt; display: flex;width:60%;">
+          Yes, AI was used in the project. AI helped me to decide what would be a responsive media<br>
+          playback library for this application and helping me clean up the code to make it more presentable.
+        </p>
       </div>
     </div>
   </body>
