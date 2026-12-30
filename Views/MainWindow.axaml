@@ -154,13 +154,12 @@
                     <Grid RowDefinitions="Auto,*" Margin="4">
                         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Margin="0,0,0,4">
                             <TextBox Grid.Column="0"
-                                     Watermark="Search..."
+                                     PlaceholderText="Search..."
                                      Text="{Binding SearchQuery, Mode=TwoWay}"
                                      FontSize="12"
                                      MinHeight="24"
-                                     Padding="6,2"/>
-                            <Button Grid.Column="1" Content="All" Command="{Binding ShowAllLibraryCommand}" Padding="10,2" FontSize="12"/>
-                            <Button Grid.Column="2" Content="Close" Click="OnTogglePlaylistClick" Padding="10,2" FontSize="12"/>
+                                     Padding="6,2"/>        
+                            <Button Grid.Column="1" Content="Close" Click="OnTogglePlaylistClick" Padding="10,2" FontSize="12"/>
                         </Grid>
 
                         <Grid Grid.Row="1" RowDefinitions="Auto,*">
@@ -278,7 +277,10 @@
                 <Grid ColumnDefinitions="Auto,*,Auto">
                     <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                         <Button Classes="vlcPlay" Command="{Binding TogglePlayPauseCommand}" ToolTip.Tip="Play / Pause">
-                            <PathIcon Data="M 2,1 L 12,7 L 2,13 Z" Width="12" Height="12"/>
+                            <Grid>
+                                <PathIcon Data="M 2,1 L 12,7 L 2,13 Z" Width="12" Height="12" IsVisible="{Binding !IsPlaying}"/>
+                                <PathIcon Data="M 2,1 H 5.5 V 13 H 2 Z M 8.5,1 H 12 V 13 H 8.5 Z" Width="12" Height="12" IsVisible="{Binding IsPlaying}"/>
+                            </Grid>
                         </Button>
 
                         <Button Classes="vlcTool" Command="{Binding PreviousTrackCommand}" ToolTip.Tip="Previous">
@@ -300,7 +302,28 @@
                         </Button>
 
                         <Button Classes="vlcTool" Command="{Binding CycleRepeatCommand}" ToolTip.Tip="{Binding RepeatModeLabel}">
-                            <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z" Width="12" Height="12"/>
+                            <Grid>
+                                <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z"
+                                          Width="12" Height="12"
+                                          Foreground="#6E6E78"
+                                          IsVisible="{Binding IsRepeatOff}"/>
+                                <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z"
+                                          Width="12" Height="12"
+                                          Foreground="#FFFFFF"
+                                          IsVisible="{Binding IsRepeatAll}"/>
+                                <Grid IsVisible="{Binding IsRepeatOne}">
+                                    <PathIcon Data="M 2,5 V 3 H 10 V 1 L 13,4 L 10,7 V 5 H 4 V 7 H 2 Z M 12,9 V 11 H 4 V 13 L 1,10 L 4,7 V 9 H 10 V 7 H 12 Z"
+                                              Width="12" Height="12"
+                                              Foreground="#FFFFFF"/>
+                                    <TextBlock Text="1"
+                                               FontSize="7"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Bottom"
+                                               Margin="0,0,-2,-2"/>
+                                </Grid>
+                            </Grid>
                         </Button>
 
                         <Button Classes="vlcTool" Command="{Binding ToggleShuffleCommand}" ToolTip.Tip="Shuffle">

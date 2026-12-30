@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Spectrum.Models;
@@ -11,15 +10,36 @@ namespace Spectrum.Services;
 
 public sealed class LibraryScannerService
 {
-    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp3", ".flac", ".wav", ".ogg", ".m4a", ".aac", ".opus", ".wma"
+        ".mp3", ".flac", ".wav", ".aac", ".m4a", ".m4b", ".m4p", ".alac",
+        ".ogg", ".oga", ".opus", ".wma", ".aiff", ".aif", ".aifc", ".ape",
+        ".wv", ".mpc", ".mp+", ".mpp", ".tta", ".dsf", ".dff", ".ac3", ".eac3",
+        ".dts", ".amr", ".awb", ".caf", ".mid", ".midi", ".ra", ".ram", ".spx",
+        ".mka", ".mp2", ".mp1", ".au", ".snd", ".voc", ".xm", ".it", ".s3m", ".mod"
     };
 
-    private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
+    public static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp4", ".mov", ".mkv", ".avi", ".webm", ".wmv", ".m4v"
+        ".mp4", ".m4v", ".mkv", ".avi", ".mov", ".wmv", ".webm", ".flv", ".f4v",
+        ".mpg", ".mpeg", ".mpe", ".mpv", ".m2v", ".m2ts", ".mts", ".ts",
+        ".vob", ".ogv", ".3gp", ".3g2", ".asf", ".divx", ".xvid", ".rm",
+        ".rmvb", ".qt", ".mxf", ".dv", ".nsv", ".nut", ".wtv", ".dvr-ms"
     };
+
+    public static bool IsVideoFile(string? path) =>
+        !string.IsNullOrWhiteSpace(path) &&
+        VideoExtensions.Contains(Path.GetExtension(path));
+
+    public static bool IsAudioFile(string? path) =>
+        !string.IsNullOrWhiteSpace(path) &&
+        AudioExtensions.Contains(Path.GetExtension(path));
+
+    public static bool IsSupportedMediaFile(string? path) =>
+        IsVideoFile(path) || IsAudioFile(path);
+
+    public static MediaKind GetMediaKind(string? path) =>
+        IsVideoFile(path) ? MediaKind.Video : MediaKind.Audio;
 
     private readonly LibraryDatabaseService _db;
 
@@ -64,15 +84,9 @@ public sealed class LibraryScannerService
             {
                 ct.ThrowIfCancellationRequested();
 
-                var ext = Path.GetExtension(file);
-                MediaKind kind;
-                if (AudioExtensions.Contains(ext))
-                    kind = MediaKind.Audio;
-                else if (VideoExtensions.Contains(ext))
-                    kind = MediaKind.Video;
-                else continue;
+                if (!IsSupportedMediaFile(file)) continue;
 
-                foundItems.Add(ReadMetadata(file, kind));
+                foundItems.Add(ReadMetadata(file, GetMediaKind(file)));
             }
 
             if (foundItems.Count > 0)
@@ -116,8 +130,6 @@ public sealed class LibraryScannerService
         }
         catch
         {
-            // fallback
-
         }
 
         return item;

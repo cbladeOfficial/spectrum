@@ -2,14 +2,13 @@ using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using LibVLCSharp.Shared;
 using Spectrum.Models;
 using Spectrum.Services;
-using TagLib.Riff;
-using Avalonia.Media.Imaging;
 
 namespace Spectrum.ViewModels;
 
@@ -25,6 +24,10 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private readonly LyricsService _lyricsService = new();
 
     private readonly SettingsService _settingsService = new();
+
+    public bool IsRepeatOff => RepeatModeLabel == "Repeat: Off";
+    public bool IsRepeatAll => RepeatModeLabel == "Repeat: All";
+    public bool IsRepeatOne => RepeatModeLabel == "Repeat: One";
 
     public ObservableCollection<LyricLine> Lyrics { get; } = [];
 
@@ -47,7 +50,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             if (bytes is { Length: > 0 })
             {
                 using var ms = new MemoryStream(bytes);
-                CurrentArtwork = new Avalonia.Media.Imaging.Bitmap(ms);
+                CurrentArtwork = new Bitmap(ms);
             }
         }
         catch
@@ -59,7 +62,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     public string[] EqualizerPresets { get; }
 
     [ObservableProperty]
-    private int _selectedEqualizerPresetIndex = -1; //because -1 = off...
+    private int _selectedEqualizerPresetIndex = -1;
 
     [ObservableProperty]
     private float _playbackRate = 1.0f;
@@ -104,10 +107,11 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WindowTitle))]
     private string _currentFileName = string.Empty;
+
     public string WindowTitle =>
-    string.IsNullOrWhiteSpace(CurrentFileName)
-        ? "Spectrum"
-        : $"{CurrentFileName} - Spectrum";
+        string.IsNullOrWhiteSpace(CurrentFileName)
+            ? "Spectrum"
+            : $"{CurrentFileName} - Spectrum";
 
     [ObservableProperty]
     private string _currentTimeDisplay = "00:00";
@@ -145,8 +149,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [ObservableProperty]
     private string _repeatModeLabel = "Repeat: Off";
 
-
-
     private int _volumeBeforeMute = 80;
 
     [ObservableProperty]
@@ -162,7 +164,8 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             Volume = _volumeBeforeMute > 0 ? _volumeBeforeMute : 80;
             IsMuted = false;
-        } else
+        }
+        else
         {
             _volumeBeforeMute = Volume;
             Volume = 0;
@@ -196,7 +199,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     public void SeekRelative(long deltaMs)
     {
-        _playback.Seek(_playback.CurrentTimeMs + deltaMs);
+        var target = Math.Clamp(_playback.CurrentTimeMs + deltaMs, 0, LengthMs);
+        _playback.Seek(target);
+        _isUpdatingFromPlayer = true;
+        PositionMs = target;
+        UpdateTimeDisplay();
+        _isUpdatingFromPlayer = false;
     }
 
     public void AdjustVolume(int delta)
@@ -249,12 +257,19 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             Dispatcher.UIThread.Post(() => IsPlaying = playing);
         };
 
-        _playback.MediaEnded += (_, playing) =>
+        _playback.MediaEnded += (_, _) =>
         {
             Dispatcher.UIThread.Post(() =>
             {
                 var next = _queue.Next(isAutoAdvance: true);
-                if (next is not null) PlayItem(next);
+                if (next is not null)
+                {
+                    PlayItem(next);
+                }
+                else
+                {
+                    Stop();
+                }
             });
         };
 
@@ -304,7 +319,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
         {
             if (string.IsNullOrEmpty(query) ||
                 item.Title.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-                item.Artist.Contains(query, StringComparison.OrdinalIgnoreCase) ||
                 item.Artist.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
                 LibraryItems.Add(item);
@@ -324,6 +338,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void ShowAllLibrary()
     {
         SelectedPlaylist = null;
+        SearchQuery = string.Empty;
         ApplyFilter();
     }
 
@@ -383,10 +398,12 @@ public partial class MainViewModel : ViewModelBase, IDisposable
             var found = await _scanner.ScanFolderAsync(folderPath);
             LoadLibraryFromDb();
             StatusMessage = $"Scanned and indexed {found.Count} files ({_allLibraryItems.Count} total)";
-        } catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             StatusMessage = $"Scan failed. Error: {ex.Message}";
-        } finally
+        }
+        finally
         {
             IsScanning = false;
         }
@@ -408,13 +425,13 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     public void LoadFile(string filePath)
     {
-        if (!System.IO.File.Exists(filePath)) return;
+        if (!File.Exists(filePath)) return;
 
         var singleItem = new MediaItem
         {
             FilePath = filePath,
             Title = Path.GetFileNameWithoutExtension(filePath),
-            Kind = MediaKind.Audio
+            Kind = LibraryScannerService.GetMediaKind(filePath)
         };
 
         _queue.SetQueue([singleItem], 0);
@@ -462,8 +479,11 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     private void Stop()
     {
         _playback.Stop();
+        IsPlaying = false;
+        _isUpdatingFromPlayer = true;
         PositionMs = 0;
         UpdateTimeDisplay();
+        _isUpdatingFromPlayer = false;
     }
 
     [RelayCommand]
@@ -476,7 +496,6 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void PreviousTrack()
     {
-        // seek to 1st if later
         if (_playback.CurrentTimeMs > 3000)
         {
             _playback.Seek(0);
@@ -499,6 +518,9 @@ public partial class MainViewModel : ViewModelBase, IDisposable
     {
         var mode = _queue.CycleRepeatMode();
         RepeatModeLabel = $"Repeat: {mode}";
+        OnPropertyChanged(nameof(IsRepeatOff));
+        OnPropertyChanged(nameof(IsRepeatAll));
+        OnPropertyChanged(nameof(IsRepeatOne));
     }
 
     private void UpdateTimeDisplay()
@@ -533,7 +555,7 @@ public partial class MainViewModel : ViewModelBase, IDisposable
 
     public void LoadExternalSubtitle(string subtitlePath)
     {
-        if (!System.IO.File.Exists(subtitlePath)) return;
+        if (!File.Exists(subtitlePath)) return;
         if (_playback.AddExternalSubtitle(subtitlePath)) RefreshMediaTracks();
     }
 
